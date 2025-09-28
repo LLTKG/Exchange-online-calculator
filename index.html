@@ -1,0 +1,500 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"/>
+<title>LLTKG • Global Currency Calculator</title>
+<link rel="manifest" href="manifest.webmanifest"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<link rel="apple-touch-icon" href="assets/icon-192.png"/>
+<meta name="theme-color" content="#0f172a"/>
+<style>
+:root{--bg:#0f172a;--card:#0b1225;--muted:#94a3b8;--text:#e5e7eb;--accent:#22c55e;--border:#1f2937;--brand:#ffd700}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial}
+.wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:16px}
+.brandbar{position:sticky;top:0;z-index:3;backdrop-filter:blur(8px);display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border);background:rgba(10,18,32,.9);-webkit-user-select:none;user-select:none;flex-wrap:wrap}
+.brandbar img{height:28px}
+.brandbar .title{font-weight:800;letter-spacing:.3px}
+.brandbar .badge{font-size:12px;color:var(--brand);border:1px solid rgba(255,215,0,.35);padding:4px 8px;border-radius:999px;margin-left:8px}
+.card{background:linear-gradient(180deg,#0b1225 0%, #0b1225 40%, #0a1020 100%);border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.35);margin-top:12px}
+h1{font-size:18px;margin:0 0 8px 0}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:820px){.grid{grid-template-columns:1fr 1fr}}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+input[type="number"],input[type="text"]{width:100%; flex:1;padding:12px 14px;background:#0b1020;color:#e5e7eb;border:1px solid var(--border);border-radius:12px;outline:none;font-size:16px}
+select{padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:#0b1020;color:#e5e7eb}
+.autocomplete{position:relative}
+.ac-list{position:absolute;top:100%;left:0;right:0;background:#0b1020;border:1px solid var(--border);border-radius:12px;max-height:260px;overflow:auto;z-index:5;display:none}
+.ac-item{padding:8px 10px;cursor:pointer}
+.ac-item:hover, .ac-item.active{background:#11182f}
+.pill{padding:6px 10px;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-size:12px}
+.rate{background:#0b1020;border:1px dashed var(--border);padding:12px;border-radius:12px}
+.flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{appearance:none;border:1px solid var(--border);background:#0b1020;color:#e5e7eb;padding:10px 14px;border-radius:12px;font-size:14px;cursor:pointer}
+.out{background:#0b1020;border:1px solid var(--border);border-radius:14px;padding:14px}
+.val{font-size:20px;font-weight:800}
+.footer{margin-top:12px;color:var(--muted);font-size:12px}
+.lock-brand{position:fixed;right:8px;bottom:8px;z-index:2;opacity:.9;background:#0b1020;border:1px solid var(--border);padding:8px 10px;border-radius:12px;-webkit-user-select:none;user-select:none}
+.lock-brand small{color:var(--muted)}
+.badge2{font-size:12px;color:#a7f3d0;border:1px solid #065f46;padding:4px 8px;border-radius:999px}
+.nowrap{white-space:nowrap}
+.clearbtn{padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:#0b1020;color:#e5e7eb;cursor:pointer;margin-left:8px}
+
+#countryField{grid-column:1 / -1;}
+</style>
+</head>
+<body>
+  <div class="brandbar" id="brandbar">
+    <img src="assets/logo.svg" alt="LLTKG"/>
+    <div class="title">LLTKG • Global Calculator</div>
+    <select id="langSelect" class="btn" style="margin-left:auto"><option value="ru">Русский</option><option value="en">English</option><option value="zh">中文</option><option value="es">Español</option><option value="pt">Português</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="tr">Türkçe</option><option value="ar">العربية</option><option value="th">ไทย</option><option value="vi">Tiếng Việt</option><option value="id">Bahasa Indonesia</option><option value="ms">Bahasa Melayu</option><option value="hi">हिन्दी</option><option value="bn">বাংলা</option><option value="fa">فارسی</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="it">Italiano</option><option value="pl">Polski</option><option value="uk">Українська</option><option value="kk">Қазақша</option><option value="uz">Oʻzbekcha</option><option value="az">Azərbaycan</option><option value="hy">Հայերեն</option><option value="ka">ქართული</option><option value="tg">Тоҷикӣ</option><option value="ky">Кыргызча</option><option value="be">Беларуская</option><option value="ro">Română</option><option value="bg">Български</option><option value="cs">Čeština</option><option value="sk">Slovenčina</option><option value="hu">Magyar</option><option value="nl">Nederlands</option><option value="sv">Svenska</option><option value="no">Norsk</option><option value="da">Dansk</option><option value="fi">Suomi</option><option value="el">Ελληνικά</option><option value="sr">Српски</option><option value="hr">Hrvatski</option><option value="sl">Slovenščina</option><option value="et">Eesti</option><option value="lv">Latviešu</option><option value="lt">Lietuvių</option></select>
+    <div class="badge" id="badgeText">Official central-bank rates + LLTKG commission</div>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <h1>Калькулятор CNY → локальная валюта</h1>
+      <div class="muted">Выберите язык и страну — калькулятор автоматически подстроится под локальную валюту. Курсы: 🇷🇺 ЦБ РФ и 🇪🇺 ЕЦБ (AUTO попытается оба, иначе ручной ввод).</div>
+
+      <div class="grid" style="margin-top:12px">
+        <div class="rate">
+          <strong>Источник и валюта</strong>
+          <div class="grid">
+            <div>
+              <label>Источник курсов</label>
+              <select id="provider">
+                <option value="AUTO" selected>🤖 AUTO (ECB → CBR-cross)</option>
+                <option value="ECB">🇪🇺 ECB (ЕЦБ)</option>
+                <option value="CBR">🇷🇺 CBR (Банк России)</option>
+              </select>
+            </div>
+            <div id="countryField">
+              <label>Страна / Валюта</label>
+              <div class="autocomplete">
+                <input type="text" id="countryInput" placeholder="Начните вводить: Azerbaijan, AZN, Turkey, ..."/>
+                <button id="countryClear" class="clearbtn">Очистить</button>
+                <div id="acList" class="ac-list"></div>
+              </div>
+            </div>
+            <div>
+              <label>Комиссия (надбавка)</label>
+              <div class="flex">
+                <input type="number" id="marginValue" value="1" step="0.01" style="max-width:120px"/>
+                <select id="marginUnits">
+                  <option value="abs">+абсолют (единиц локальной валюты)</option>
+                  <option value="pct">+процент к курсу</option>
+                </select>
+                <span class="badge2" id="marginHint">RUB: +1 ₽ · USD: +1 $</span>
+              </div>
+            </div>
+          </div>
+          <div class="muted" style="margin-top:8px" id="providerInfo"></div>
+        </div>
+
+        <div class="rate">
+          <strong>Официальные курсы</strong>
+          <div id="officialLine1" class="flex" style="margin-top:6px"></div>
+          <div id="officialLine2" class="flex"></div>
+          <div id="ratesDate" class="muted" style="margin-top:6px"></div>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:12px">
+        <div>
+          <label for="amountCny">Сумма в юанях (CNY)</label>
+          <input type="text" id="amountCny" placeholder="Введите сумму" inputmode="decimal"/>
+          <div class="flex" style="gap:8px;margin-top:10px">
+            <button class="btn" id="btnMax">×10</button>
+            <button class="btn" id="btnHalf">½</button>
+            <button class="btn" id="btnClearAmt">Очистить</button>
+          </div>
+        </div>
+        <div>
+          <div class="out">
+            <div class="val" id="outLocalOfficial">—</div>
+            <div class="muted" id="outLocalOur">—</div>
+          </div>
+          <div class="out" style="margin-top:10px">
+            <div class="val" id="outUsdOfficial">—</div>
+            <div class="muted" id="outUsdOur">—</div>
+          </div>
+        </div>
+      </div>
+
+      <details style="margin-top:10px">
+        <summary style="cursor:pointer">💡 Ручной режим (если нет интернета или валюта не поддерживается)</summary>
+        <div class="grid" style="margin-top:10px">
+          <div>
+            <label for="manualCnyToLocal">Оф. CNY→Локальная валюта</label>
+            <input type="number" id="manualCnyToLocal" step="0.0001" inputmode="decimal"/>
+          </div>
+          <div>
+            <label for="manualUsdToLocal">Оф. USD→Локальная валюта</label>
+            <input type="number" id="manualUsdToLocal" step="0.0001" inputmode="decimal"/>
+          </div>
+          <div class="flex">
+            <button class="btn" id="applyManual">Применить</button>
+            <button class="btn" id="reloadApi">Вернуть автомат</button>
+          </div>
+        </div>
+      </details>
+
+      <div class="footer">
+        © 2025 LLTKG • Supply Chain Management Co., Ltd. Все права защищены.
+      </div>
+    </div>
+
+    <div class="card">
+      <h1>Контакты LLTKG</h1>
+      <div class="muted nowrap">Связаться с нами по любым вопросам оплаты, логистики, выкупа разных категорий товаров-полный спектр услуг из Китая</div>
+      <div class="grid" style="margin-top:12px; align-items:start">
+        <div>
+          <div style="font-size:16px; font-weight:700; margin-bottom:6px">Телефон / WhatsApp</div>
+          <div><a href="tel:+8619874000074" class="pill" style="text-decoration:none">+86 198-7400-0074</a></div>
+          <div style="margin-top:8px"><a href="https://wa.me/8619874000074" class="btn">Открыть чат в WhatsApp</a></div>
+          <div style="margin-top:12px">
+            <div style="font-size:16px; font-weight:700; margin-bottom:6px">Email</div>
+            <div><a href="mailto:lltkgltd@gmail.com" class="pill" style="text-decoration:none">lltkgltd@gmail.com</a></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex" style="gap:12px; flex-wrap:wrap">
+            <div style="text-align:center">
+              <div class="muted" style="margin-bottom:6px">WhatsApp</div>
+              <img src="assets/qr-whatsapp.jpg" alt="WhatsApp QR" style="width:180px;max-width:100%;border-radius:12px;border:1px solid var(--border)"/>
+            </div>
+            <div style="text-align:center">
+              <div class="muted" style="margin-bottom:6px">WeChat</div>
+              <img src="assets/qr-wechat.jpg" alt="WeChat QR" style="width:180px;max-width:100%;border-radius:12px;border:1px solid var(--border)"/>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lock-brand" id="brandLock">
+    <strong>LLTKG</strong><br/><small>Brand Protection Active</small>
+  </div>
+
+<script>
+(function(){
+  const COUNTRY_DATA = [["🇦🇪 UAE", "AED"], ["🇦🇱 Albania", "ALL"], ["🇦🇲 Armenia", "AMD"], ["🇦🇴 Angola", "AOA"], ["🇦🇷 Argentina", "ARS"], ["🇦🇹 Austria", "EUR"], ["🇦🇺 Australia", "AUD"], ["🇦🇿 Azerbaijan", "AZN"], ["🇧🇦 Bosnia and Herzegovina", "BAM"], ["🇧🇩 Bangladesh", "BDT"], ["🇧🇪 Belgium", "EUR"], ["🇧🇫 Burkina Faso", "XOF"], ["🇧🇬 Bulgaria", "BGN"], ["🇧🇭 Bahrain", "BHD"], ["🇧🇮 Burundi", "BIF"], ["🇧🇯 Benin", "XOF"], ["🇧🇴 Bolivia", "BOB"], ["🇧🇷 Brazil", "BRL"], ["🇧🇼 Botswana", "BWP"], ["🇧🇾 Belarus", "BYN"], ["🇨🇦 Canada", "CAD"], ["🇨🇩 DR Congo", "CDF"], ["🇨🇫 Central African Rep.", "XAF"], ["🇨🇭 Switzerland", "CHF"], ["🇨🇱 Chile", "CLP"], ["🇨🇲 Cameroon", "XAF"], ["🇨🇳 China", "CNY"], ["🇨🇴 Colombia", "COP"], ["🇨🇷 Costa Rica", "CRC"], ["🇨🇺 Cuba", "CUP"], ["🇨🇻 Cape Verde", "CVE"], ["🇨🇾 Cyprus", "EUR"], ["🇨🇿 Czechia", "CZK"], ["🇩🇪 Germany", "EUR"], ["🇩🇯 Djibouti", "DJF"], ["🇩🇰 Denmark", "DKK"], ["🇩🇴 Dominican Rep.", "DOP"], ["🇩🇿 Algeria", "DZD"], ["🇪🇨 Ecuador", "USD"], ["🇪🇪 Estonia", "EUR"], ["🇪🇬 Egypt", "EGP"], ["🇪🇸 Spain", "EUR"], ["🇪🇹 Ethiopia", "ETB"], ["🇪🇺 Eurozone", "EUR"], ["🇫🇮 Finland", "EUR"], ["🇫🇯 Fiji", "FJD"], ["🇫🇷 France", "EUR"], ["🇬🇦 Gabon", "XAF"], ["🇬🇧 United Kingdom", "GBP"], ["🇬🇪 Georgia", "GEL"], ["🇬🇭 Ghana", "GHS"], ["🇬🇲 Gambia", "GMD"], ["🇬🇳 Guinea", "GNF"], ["🇬🇷 Greece", "EUR"], ["🇬🇹 Guatemala", "GTQ"], ["🇬🇼 Guinea-Bissau", "XOF"], ["🇭🇰 Hong Kong", "HKD"], ["🇭🇳 Honduras", "HNL"], ["🇭🇷 Croatia", "EUR"], ["🇭🇹 Haiti", "HTG"], ["🇭🇺 Hungary", "HUF"], ["🇮🇩 Indonesia", "IDR"], ["🇮🇪 Ireland", "EUR"], ["🇮🇱 Israel", "ILS"], ["🇮🇳 India", "INR"], ["🇮🇶 Iraq", "IQD"], ["🇮🇷 Iran", "IRR"], ["🇮🇸 Iceland", "ISK"], ["🇮🇹 Italy", "EUR"], ["🇯🇴 Jordan", "JOD"], ["🇯🇵 Japan", "JPY"], ["🇰🇪 Kenya", "KES"], ["🇰🇬 Kyrgyzstan", "KGS"], ["🇰🇭 Cambodia", "KHR"], ["🇰🇵 North Korea", "KPW"], ["🇰🇷 South Korea", "KRW"], ["🇰🇼 Kuwait", "KWD"], ["🇰🇿 Kazakhstan", "KZT"], ["🇱🇦 Laos", "LAK"], ["🇱🇧 Lebanon", "LBP"], ["🇱🇰 Sri Lanka", "LKR"], ["🇱🇷 Liberia", "LRD"], ["🇱🇸 Lesotho", "LSL"], ["🇱🇹 Lithuania", "EUR"], ["🇱🇺 Luxembourg", "EUR"], ["🇱🇻 Latvia", "EUR"], ["🇱🇾 Libya", "LYD"], ["🇲🇦 Morocco", "MAD"], ["🇲🇩 Moldova", "MDL"], ["🇲🇪 Montenegro", "EUR"], ["🇲🇬 Madagascar", "MGA"], ["🇲🇰 North Macedonia", "MKD"], ["🇲🇱 Mali", "XOF"], ["🇲🇲 Myanmar", "MMK"], ["🇲🇳 Mongolia", "MNT"], ["🇲🇴 Macao", "MOP"], ["🇲🇷 Mauritania", "MRU"], ["🇲🇹 Malta", "EUR"], ["🇲🇺 Mauritius", "MUR"], ["🇲🇻 Maldives", "MVR"], ["🇲🇼 Malawi", "MWK"], ["🇲🇽 Mexico", "MXN"], ["🇲🇾 Malaysia", "MYR"], ["🇲🇿 Mozambique", "MZN"], ["🇳🇦 Namibia", "NAD"], ["🇳🇬 Nigeria", "NGN"], ["🇳🇮 Nicaragua", "NIO"], ["🇳🇱 Netherlands", "EUR"], ["🇳🇴 Norway", "NOK"], ["🇳🇵 Nepal", "NPR"], ["🇳🇿 New Zealand", "NZD"], ["🇴🇲 Oman", "OMR"], ["🇵🇦 Panama", "PAB"], ["🇵🇪 Peru", "PEN"], ["🇵🇬 Papua New Guinea", "PGK"], ["🇵🇭 Philippines", "PHP"], ["🇵🇰 Pakistan", "PKR"], ["🇵🇱 Poland", "PLN"], ["🇵🇸 Palestine", "ILS"], ["🇵🇹 Portugal", "EUR"], ["🇵🇾 Paraguay", "PYG"], ["🇶🇦 Qatar", "QAR"], ["🇷🇴 Romania", "RON"], ["🇷🇸 Serbia", "RSD"], ["🇷🇺 Russia", "RUB"], ["🇷🇼 Rwanda", "RWF"], ["🇸🇦 Saudi Arabia", "SAR"], ["🇸🇨 Seychelles", "SCR"], ["🇸🇩 Sudan", "SDG"], ["🇸🇪 Sweden", "SEK"], ["🇸🇬 Singapore", "SGD"], ["🇸🇮 Slovenia", "EUR"], ["🇸🇰 Slovakia", "EUR"], ["🇸🇱 Sierra Leone", "SLL"], ["🇸🇳 Senegal", "XOF"], ["🇸🇴 Somalia", "SOS"], ["🇸🇷 Suriname", "SRD"], ["🇸🇻 El Salvador", "USD"], ["🇸🇾 Syria", "SYP"], ["🇸🇿 Eswatini", "SZL"], ["🇹🇩 Chad", "XAF"], ["🇹🇬 Togo", "XOF"], ["🇹🇭 Thailand", "THB"], ["🇹🇯 Tajikistan", "TJS"], ["🇹🇲 Turkmenistan", "TMT"], ["🇹🇴 Tonga", "TOP"], ["🇹🇷 Türkiye", "TRY"], ["🇹🇼 Taiwan", "TWD"], ["🇹🇿 Tanzania", "TZS"], ["🇺🇦 Ukraine", "UAH"], ["🇺🇬 Uganda", "UGX"], ["🇺🇸 United States", "USD"], ["🇺🇾 Uruguay", "UYU"], ["🇺🇿 Uzbekistan", "UZS"], ["🇻🇪 Venezuela", "VES"], ["🇻🇳 Vietnam", "VND"], ["🇼🇸 Samoa", "WST"], ["🇿🇦 South Africa", "ZAR"]];
+
+  // ===== Autocomplete =====
+  const input = document.getElementById('countryInput');
+  const ac = document.getElementById('acList');
+  const btnClear = document.getElementById('countryClear');
+  let acIndex = -1;
+
+  function renderList(items){
+    ac.innerHTML='';
+    items.forEach((it,i)=>{
+      const div=document.createElement('div');
+      div.className='ac-item'+(i===0?' active':'');
+      if(i===0) acIndex=0;
+      div.textContent=`${it[0]} — ${it[1]}`;
+      div.dataset.code=it[1];
+      div.addEventListener('click',()=>{ selectCountry(it[1]); });
+      ac.appendChild(div);
+    });
+    ac.style.display = items.length ? 'block' : 'none';
+  }
+  function matches(q){
+    const t=(q||'').toLowerCase().trim();
+    if(!t) return COUNTRY_DATA;
+    return COUNTRY_DATA.filter(([name,cur])=> name.toLowerCase().startsWith(t) || name.toLowerCase().includes(t) || cur.toLowerCase().startsWith(t));
+  }
+  function selectCountry(code){
+    const found = COUNTRY_DATA.find(x=>x[1]===code);
+    input.value = found ? `${found[0]} — ${found[1]}` : code;
+    state.localCode = code;
+    ac.style.display='none';
+    loadRates();
+  }
+
+  input.addEventListener('focus', ()=>{ renderList(matches(input.value).slice(0,80)); });
+  input.addEventListener('input', ()=>{ renderList(matches(input.value).slice(0,80)); });
+  input.addEventListener('keydown', (e)=>{
+    const items = Array.from(ac.querySelectorAll('.ac-item'));
+    if(e.key==='ArrowDown'){ e.preventDefault(); if(items.length){ acIndex=(acIndex+1)%items.length; items.forEach(el=>el.classList.remove('active')); items[acIndex].classList.add('active'); } }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); if(items.length){ acIndex=(acIndex-1+items.length)%items.length; items.forEach(el=>el.classList.remove('active')); items[acIndex].classList.add('active'); } }
+    else if(e.key==='Enter'){ e.preventDefault(); if(items.length){ selectCountry(items[Math.max(acIndex,0)].dataset.code); } }
+    else if(e.key.length===1){ setTimeout(()=>{ const list=Array.from(ac.querySelectorAll('.ac-item')); if(list.length){ list.forEach(el=>el.classList.remove('active')); list[0].classList.add('active'); acIndex=0; }},0); }
+    else if(e.key==='Escape'){ ac.style.display='none'; }
+  });
+  document.addEventListener('click', (e)=>{ if(!ac.contains(e.target) && e.target!==input) ac.style.display='none'; });
+  btnClear.addEventListener('click', ()=>{ input.value=''; renderList(matches('').slice(0,80)); input.focus(); });
+
+  // ===== Branding anti-tamper =====
+  function checkBrand(){
+    const b1=document.getElementById('brandbar'); const b2=document.getElementById('brandLock');
+    const ok=!!(b1&&b2&&getComputedStyle(b1).display!=='none'&&getComputedStyle(b2).display!=='none');
+    if(!ok) alert('LLTKG branding removed — blocked.');
+    return ok;
+  }
+  setInterval(checkBrand,1500);
+
+  // ===== Elements & State =====
+  const els={ lang:document.getElementById('langSelect'), provider:document.getElementById('provider'),
+    marginValue:document.getElementById('marginValue'), marginUnits:document.getElementById('marginUnits'),
+    marginHint:document.getElementById('marginHint'), providerInfo:document.getElementById('providerInfo'),
+    amountCny:document.getElementById('amountCny'), outLocalOfficial:document.getElementById('outLocalOfficial'),
+    outLocalOur:document.getElementById('outLocalOur'), outUsdOfficial:document.getElementById('outUsdOfficial'),
+    outUsdOur:document.getElementById('outUsdOur'), officialLine1:document.getElementById('officialLine1'),
+    officialLine2:document.getElementById('officialLine2'), ratesDate:document.getElementById('ratesDate'),
+    btnMax:document.getElementById('btnMax'), btnHalf:document.getElementById('btnHalf'), btnClearAmt:document.getElementById('btnClearAmt'),
+    manualLocal:document.getElementById('manualCnyToLocal'), manualUsd:document.getElementById('manualUsdToLocal'),
+    applyManual:document.getElementById('applyManual'), reloadApi:document.getElementById('reloadApi'), badge:document.getElementById('badgeText') };
+
+  let state={cnyToLocal:null, usdToLocal:null, date:null, localCode:'USD', lastSource:''};
+
+  const langDefaults={ ru:{currency:'RUB', margin:{type:'abs',value:1} },
+    en:{currency:'USD', margin:{type:'abs',value:1} }, zh:{currency:'CNY', margin:{type:'abs',value:0} } };
+
+  function applyLangDefaults(){
+    const code = els.lang.value;
+    const d = langDefaults[code] || langDefaults['en'];
+    els.marginValue.value = d.margin.value;
+    els.marginUnits.value = d.margin.type;
+    els.marginHint.textContent = (d.currency==='RUB')? 'RUB: +1 ₽ · USD: +1 $' : (d.currency==='USD' ? 'USD: +1 $' : 'Без надбавки по умолчанию');
+  }
+
+  function renderOfficialLines(){
+    els.officialLine1.textContent=''; els.officialLine2.textContent='';
+    const local = state.localCode;
+    if(state.cnyToLocal!==null){ els.officialLine1.innerHTML = `<span class="pill">CNY→${local}</span> <strong>${state.cnyToLocal.toFixed(4)}</strong> per 1 CNY`; }
+    if(state.usdToLocal!==null){ els.officialLine2.innerHTML = `<span class="pill">USD→${local}</span> <strong>${state.usdToLocal.toFixed(4)}</strong> per 1 USD`; }
+    els.ratesDate.textContent = state.date ? `Date: ${new Date(state.date).toLocaleString()} • Source: ${state.lastSource}` : `Source: ${state.lastSource}`;
+  }
+
+  // Normalize amount: accepts 5.000 / 5,000 / 5 000 and decimal with , or .
+  function parseAmount(txt){
+    if(!txt) return NaN;
+    txt = String(txt).trim().replace(/\s|\u00A0|'/g,'');
+    const hasComma = txt.indexOf(',')>=0;
+    const hasDot = txt.indexOf('.')>=0;
+    if(hasComma && hasDot){
+      const lastComma = txt.lastIndexOf(',');
+      const lastDot = txt.lastIndexOf('.');
+      const decSep = lastComma>lastDot ? ',' : '.';
+      const thouSep = decSep==='.' ? ',' : '.';
+      const reThou = new RegExp('\\'+thouSep,'g');
+      txt = txt.replace(reThou,'');
+      if(decSep===',') txt = txt.replace(',', '.');
+    } else if(hasComma && !hasDot){
+      const m = txt.match(/,(\d{1,2})$/);
+      if(m){ txt = txt.replace(',','.' ); } else { txt = txt.replace(/,/g,''); }
+    } else if(hasDot && !hasComma){
+      const m = txt.match(/\.(\d{1,2})$/);
+      if(!m){ txt = txt.replace(/\./g,''); }
+    }
+    return parseFloat(txt);
+  }
+
+  function recalc(){
+    if(!checkBrand()) return;
+    const amt=parseAmount(els.amountCny.value);
+    if(state.cnyToLocal===null || state.usdToLocal===null || isNaN(amt)){
+      els.outLocalOfficial.textContent='—'; els.outLocalOur.textContent='—'; els.outUsdOfficial.textContent='—'; els.outUsdOur.textContent='—'; return;
+    }
+    const local=state.localCode;
+    const nfLocal=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
+    const nfUSD=new Intl.NumberFormat('ru-RU',{style:'currency',currency:'USD',maximumFractionDigits:2});
+
+    const mv=parseFloat(els.marginValue.value||'0'); const mu=els.marginUnits.value;
+    const applied = (mu==='abs') ? mv : state.cnyToLocal * mv/100;
+
+    const officialLocal = amt * state.cnyToLocal;
+    const ourLocal = amt * (state.cnyToLocal + applied);
+
+    const cnyToUsdOfficial = state.cnyToLocal / state.usdToLocal;
+    const usdOfficial = amt * cnyToUsdOfficial;
+
+    const usdPlus1 = (local==='RUB' || local==='USD') ? 1 : 0;
+    const usdOur = amt * ((state.cnyToLocal + applied) / (state.usdToLocal + usdPlus1));
+
+    els.outLocalOfficial.textContent = `${nfLocal.format(officialLocal)} ${local} (official)`;
+    els.outLocalOur.textContent = `LLTKG: ${nfLocal.format(ourLocal)} ${local}`;
+    els.outUsdOfficial.textContent = `${nfUSD.format(usdOfficial)} (official)`;
+    els.outUsdOur.textContent = `LLTKG: ${nfUSD.format(usdOur)}`;
+  }
+
+  async function fetchECB(){
+    const resp = await fetch('https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml',{cache:'no-cache'});
+    const txt = await resp.text();
+    const rates={EUR:1};
+    (txt.match(/currency=['"](.*?)['"]\s+rate=['"](.*?)['"]/g)||[]).forEach(s=>{ const m=s.match(/currency=['"](.*?)['"]\s+rate=['"](.*?)['"]/); if(m) rates[m[1]]=parseFloat(m[2]); });
+    return rates;
+  }
+  async function fetchCBR(){
+    const resp = await fetch('https://www.cbr-xml-daily.ru/daily_json.js',{cache:'no-cache'});
+    const j = await resp.json();
+    const out = {RUB:1};
+    if(j && j.Valute){ for(const k in j.Valute){ const v=j.Valute[k]; out[k]=Number(v.Value)/Number(v.Nominal||1); } }
+    return {rates:out, date:j?.Date||null};
+  }
+
+  async function loadRates(){
+    const prov = document.getElementById('provider').value;
+    let code = 'USD';
+    const txt = input.value.trim();
+    const m = txt.match(/—\s*([A-Z]{3})$/);
+    if(m) code = m[1];
+    else {
+      const t = txt.toLowerCase();
+      if(t.length===3){
+        const byCode = COUNTRY_DATA.find(([n,c])=>c.toLowerCase()===t);
+        if(byCode) code=byCode[1];
+      }
+      if(!byCode && t){
+        const byName = COUNTRY_DATA.find(([n,c])=> n.toLowerCase().startsWith(t) || n.toLowerCase().includes(t) );
+        if(byName) code = byName[1];
+      }
+    }
+
+    state.localCode = code;
+    els.providerInfo.textContent = (prov==='AUTO')? 'AUTO: пробуем ЕЦБ, если нет — кросс через ЦБ РФ.' : (prov==='ECB' ? 'ЕЦБ (EUR-база).' : 'ЦБ РФ (только RUB; другие валюты не поддерживаются напрямую).');
+    state.cnyToLocal=null; state.usdToLocal=null; state.date=null; state.lastSource = prov;
+
+    try{
+      if(prov==='CBR'){
+        if(code!=='RUB'){ els.providerInfo.textContent='ЦБ РФ даёт курсы к RUB. Для другой валюты выберите AUTO/ECB или введите вручную ниже.'; renderOfficialLines(); recalc(); return; }
+        const {rates,date} = await fetchCBR();
+        state.cnyToLocal = rates['CNY']; state.usdToLocal = rates['USD']; state.date = date; state.lastSource='CBR';
+      } else if (prov==='ECB'){
+        const e = await fetchECB();
+        const eurToLocal = (code==='EUR') ? 1 : (e[code]||null);
+        if(!e['CNY'] || !e['USD'] || (!eurToLocal && code!=='EUR')) throw new Error('Missing ECB currency');
+        state.cnyToLocal = (1/e['CNY']) * (eurToLocal || 1);
+        state.usdToLocal = (1/e['USD']) * (eurToLocal || 1);
+        state.date = new Date().toISOString(); state.lastSource='ECB';
+      } else { // AUTO
+        try{
+          const e = await fetchECB();
+          const eurToLocal = (code==='EUR') ? 1 : (e[code]||null);
+          if(e['CNY'] && e['USD'] && (eurToLocal || code==='EUR')){
+            state.cnyToLocal = (1/e['CNY']) * (eurToLocal || 1);
+            state.usdToLocal = (1/e['USD']) * (eurToLocal || 1);
+            state.date = new Date().toISOString(); state.lastSource='ECB';
+          } else { throw new Error('ECB missing local'); }
+        }catch(ecbErr){
+          const {rates,date} = await fetchCBR();
+          const rubPerLocal = rates[code];
+          if(!rates['CNY'] || !rates['USD'] || !rubPerLocal) throw new Error('CBR missing currency');
+          state.cnyToLocal = rates['CNY']/rubPerLocal;
+          state.usdToLocal = rates['USD']/rubPerLocal;
+          state.date = date; state.lastSource='CBR-cross';
+        }
+      }
+    }catch(e){
+      console.error(e);
+      els.providerInfo.textContent = 'Не удалось загрузить официальный курс. Введите значения вручную ниже.';
+    }
+
+    renderOfficialLines(); recalc();
+  }
+
+  // ===== Events =====
+  document.getElementById('langSelect').addEventListener('change', ()=>{ localStorage.setItem('lltkg_lang_v6_3', document.getElementById('langSelect').value); applyLangDefaults(); });
+  document.getElementById('provider').addEventListener('change', loadRates);
+
+  els.marginValue.addEventListener('input', recalc);
+  els.marginUnits.addEventListener('change', recalc);
+  els.amountCny.addEventListener('input', recalc);
+  els.btnMax.addEventListener('click', ()=>{ const amt=parseAmount(els.amountCny.value||'0'); els.amountCny.value = String((amt*10)||0); recalc(); });
+  els.btnHalf.addEventListener('click', ()=>{ const amt=parseAmount(els.amountCny.value||'0'); els.amountCny.value = String((amt/2)||0); recalc(); });
+  els.btnClearAmt.addEventListener('click', ()=>{ els.amountCny.value=''; recalc(); });
+  els.applyManual.addEventListener('click', ()=>{ 
+    const c=parseFloat((document.getElementById('manualCnyToLocal').value||'').replace(',','.'));
+    const u=parseFloat((document.getElementById('manualUsdToLocal').value||'').replace(',','.'));
+    if(!isNaN(c)) state.cnyToLocal=c; if(!isNaN(u)) state.usdToLocal=u; state.date=null; state.lastSource='manual'; renderOfficialLines(); recalc();
+  });
+  els.reloadApi.addEventListener('click', loadRates);
+
+  
+  
+  
+  // ===== v6.3.6: Comma live formatting (dot ignored); decimal only if 1–2 digits after last comma =====
+  (function(){
+    var el = document.getElementById('amountCny');
+    if(!el) return;
+    var lock = false;
+
+    function groupInt(digits){
+      if(!digits) return '';
+      return digits.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+    }
+
+    function formatCommaSmart(raw){
+      if(raw==null) return '';
+      var s = String(raw).replace(/\s|\u00A0|'/g,''); // strip spaces
+      s = s.replace(/\./g,''); // ignore dots entirely
+      // sanitize extra commas inside digits
+      s = s.replace(/(,{2,})/g,',');
+
+      var lastComma = s.lastIndexOf(',');
+      var intDigits = '', fracDigits = '', isDecimal = false;
+
+      if(lastComma >= 0){
+        var after = s.slice(lastComma+1).replace(/[^0-9]/g,'');
+        // Decimal only if user typed comma as decimal: <=2 digits after last comma, or trailing comma
+        if(after.length <= 2 && (after.length > 0 || s.endsWith(','))){
+          isDecimal = true;
+          intDigits = s.slice(0,lastComma).replace(/,/g,'').replace(/[^0-9]/g,'');
+          fracDigits = after;
+        } else {
+          // It's thousands grouping — ignore commas, regroup fully
+          isDecimal = false;
+          intDigits = s.replace(/,/g,'').replace(/[^0-9]/g,'');
+        }
+      } else {
+        intDigits = s.replace(/[^0-9]/g,'');
+      }
+
+      var intFormatted = groupInt(intDigits);
+      return isDecimal ? ((intFormatted||'0') + ',' + fracDigits) : (intFormatted||'');
+    }
+
+    el.addEventListener('input', function(){
+      if(lock) return;
+      var before = el.value;
+      var posBefore = el.selectionStart || 0;
+      var leftDigits = (before.slice(0,posBefore).match(/\d/g)||[]).length;
+      lock = true;
+      var after = formatCommaSmart(before);
+      el.value = after;
+      // restore caret after same count of digits
+      var seen = 0, newPos = after.length;
+      for(var i=0;i<after.length;i++){
+        if(/\d/.test(after[i])){ seen++; if(seen>=leftDigits){ newPos = i+1; break; } }
+      }
+      try{ el.setSelectionRange(newPos,newPos); }catch(e){}
+      lock = false;
+      if(typeof recalc === 'function') recalc();
+    });
+
+    el.addEventListener('blur', function(){
+      if(lock) return;
+      lock = true;
+      el.value = formatCommaSmart(el.value);
+      lock = false;
+      if(typeof recalc === 'function') recalc();
+    });
+  })();
+// Init
+  const savedLang = localStorage.getItem('lltkg_lang_v6_3') || 'ru';
+  document.getElementById('langSelect').value = savedLang;
+  applyLangDefaults();
+  input.value = "Azerbaijan — AZN";
+  renderList(matches(input.value).slice(0,80));
+  loadRates();
+  if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js')); }
+})();
+</script>
+</body>
+</html>
